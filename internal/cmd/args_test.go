@@ -592,6 +592,11 @@ func TestDiff(t *testing.T) {
 	if err := box.a.diff([]string{"auth"}); err == nil || err.Error() != "/w isn't a git repo" {
 		t.Errorf("error = %v", err)
 	}
+	t.Setenv("PATH", strings.TrimPrefix(os.Getenv("PATH"), box.dir+":"))
+	var local strings.Builder
+	if err := (&transport.Client{Host: transport.Local}).Stream(diffScript(repo, base, true, false), &local); err != nil || !strings.Contains(local.String(), "fresh.txt") {
+		t.Errorf("local diff: %v\n%s", err, local.String())
+	}
 }
 
 func TestFetch(t *testing.T) {

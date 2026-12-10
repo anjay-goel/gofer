@@ -102,6 +102,7 @@ func TestLocation(t *testing.T) {
 		{"u@box.tail", "u@box.tail:/w"},
 		{"fd7a:115c::1", "[fd7a:115c::1]:/w"},
 		{"u@fd7a:115c::1", "u@[fd7a:115c::1]:/w"},
+		{Local, "/w"},
 	}
 	for _, tc := range cases {
 		if got := (&Client{Host: tc.host}).Location("/w"); got != tc.want {

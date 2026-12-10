@@ -15,12 +15,13 @@ import (
 
 const rexLimit = 30 * time.Second
 
-func AttachSSH(host, job string) error {
-	ssh, err := exec.LookPath("ssh")
+func AttachSSH(c *transport.Client, job string) error {
+	argv := c.Command(claude.AttachScript(job), "-t")
+	path, err := exec.LookPath(argv[0])
 	if err != nil {
 		return err
 	}
-	return syscall.Exec(ssh, []string{"ssh", "-t", host, transport.Remote(claude.AttachScript(job))}, os.Environ())
+	return syscall.Exec(path, argv, os.Environ())
 }
 
 func rexRun(rexHost string, args ...string) ([]byte, error) {

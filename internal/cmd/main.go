@@ -44,7 +44,7 @@ Set up:
 
 Use --host <host> or GOFER_HOST with any command to pick a dev box other than
 the default. With gofer send, put --host before the message, and put -- before
-a message that starts with --host.
+a message that starts with --host. The host local is this machine, without SSH.
 `
 
 const (

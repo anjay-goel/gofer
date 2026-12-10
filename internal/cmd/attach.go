@@ -38,5 +38,5 @@ func (a *app) attach(args []string) error {
 		}
 		fmt.Fprintln(os.Stderr, "Falling back to SSH:", err)
 	}
-	return terminal.AttachSSH(a.host, r.Job)
+	return terminal.AttachSSH(a.client, r.Job)
 }
