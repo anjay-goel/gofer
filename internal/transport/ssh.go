@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/anjay-goel/gofer/internal/core"
+	"github.com/anjay-goel/gofer/internal/driver/claude"
 	"github.com/anjay-goel/gofer/internal/payload"
 	"github.com/anjay-goel/gofer/internal/proc"
 )
@@ -99,14 +100,18 @@ func Remote(script string) string {
 
 func (c *Client) Command(script string, sshFlags ...string) []string {
 	if c.Host == Local {
-		return []string{"sh", "-c", script}
+		argv := []string{"env"}
+		for _, name := range claude.CallerVars(os.Environ()) {
+			argv = append(argv, "-u", name)
+		}
+		return append(argv, "sh", "-c", script)
 	}
 	return append(append([]string{"ssh"}, sshFlags...), c.Host, Remote(script))
 }
 
 func (c *Client) exec(limit time.Duration, stdin io.Reader, script string) (stdout, stderr string, err error) {
 	argv := c.Command(script, batchFlags...)
-	cmd := proc.Cmd{Name: argv[0], Label: argv[0] + " on " + c.Host, Args: argv[1:], Stdin: stdin, Limit: limit}
+	cmd := proc.Cmd{Name: argv[0], Label: "the dev box " + c.Host, Args: argv[1:], Stdin: stdin, Limit: limit}
 	stdout, stderr, err = cmd.Run()
 	var exit proc.ExitError
 	if errors.As(err, &exit) && exit.Code == 255 {

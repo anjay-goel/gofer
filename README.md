@@ -92,7 +92,7 @@ Run `gofer <command> --help` for options and exit codes.
 
 ## Good to know
 
-- On the dev box itself, such as for a bot running there, use the host `local`: `gofer init local` once, then `--host local` or `GOFER_HOST=local`. Commands run directly on that machine with no SSH, and agents get the environment of the process that calls gofer.
+- On the dev box itself, such as for a bot running there, use the host `local`: `gofer init local` once, then `--host local` or `GOFER_HOST=local`. Commands run directly on that machine with no SSH. As over SSH, agents don't get the caller's `ANTHROPIC_*` or `CLAUDE*` variables, so they use the box's Claude login rather than an API key the caller has set.
 - `<dir>` has to exist on the dev box already. `.` means the folder with the same name as your current one.
 - Gofer accepts Claude's trust prompt for folders in your working directory, but not for the home folder itself.
 - Agents ask questions in plain text, so `gofer send` can answer them. Permission prompts need `gofer attach`.

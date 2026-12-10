@@ -13,6 +13,17 @@ const (
 	AuthStatusScript = remoteEnv + " claude auth status --json"
 )
 
+func CallerVars(environ []string) []string {
+	var names []string
+	for _, entry := range environ {
+		name, _, _ := strings.Cut(entry, "=")
+		if strings.HasPrefix(name, "ANTHROPIC_") || strings.HasPrefix(name, "CLAUDE") {
+			names = append(names, name)
+		}
+	}
+	return names
+}
+
 func AttachScript(job string) string {
 	return remoteEnv + " exec claude attach " + job
 }

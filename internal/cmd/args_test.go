@@ -593,8 +593,9 @@ func TestDiff(t *testing.T) {
 		t.Errorf("error = %v", err)
 	}
 	t.Setenv("PATH", strings.TrimPrefix(os.Getenv("PATH"), box.dir+":"))
+	t.Setenv("ANTHROPIC_API_KEY", "sk-caller")
 	var local strings.Builder
-	if err := (&transport.Client{Host: transport.Local}).Stream(diffScript(repo, base, true, false), &local); err != nil || !strings.Contains(local.String(), "fresh.txt") {
+	if err := (&transport.Client{Host: transport.Local}).Stream("echo key=${ANTHROPIC_API_KEY:-none}; "+diffScript(repo, base, true, false), &local); err != nil || !strings.Contains(local.String(), "key=none\n") || !strings.Contains(local.String(), "fresh.txt") {
 		t.Errorf("local diff: %v\n%s", err, local.String())
 	}
 }
