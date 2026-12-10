@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/anjay-goel/gofer/internal/core"
+	"github.com/anjay-goel/gofer/internal/driver/claude"
 	"github.com/anjay-goel/gofer/internal/payload"
 	"github.com/anjay-goel/gofer/internal/proc"
 )
@@ -24,9 +25,18 @@ const (
 	commandLimit = time.Minute
 	callLimit    = 5 * time.Minute
 	uploadLimit  = 10 * time.Minute
+
+	Local = "local"
 )
 
 var (
+	batchFlags = []string{
+		"-o", "BatchMode=yes",
+		"-o", "ConnectTimeout=10",
+		"-o", "ServerAliveInterval=15",
+		"-o", "ServerAliveCountMax=2",
+	}
+
 	ErrNotInstalled = errors.New("gofer isn't installed on the dev box. Run gofer init")
 
 	errBroken = errors.New("the gofer copy on the dev box can't run. Run gofer init")
@@ -67,6 +77,9 @@ type Client struct {
 }
 
 func (c *Client) Location(path string) string {
+	if c.Host == Local {
+		return path
+	}
 	user, host := "", c.Host
 	if at := strings.LastIndex(host, "@"); at >= 0 {
 		user, host = host[:at+1], host[at+1:]
@@ -85,19 +98,20 @@ func Remote(script string) string {
 	return "sh -c " + Quote(script)
 }
 
-func (c *Client) args(extra ...string) []string {
-	base := []string{
-		"-o", "BatchMode=yes",
-		"-o", "ConnectTimeout=10",
-		"-o", "ServerAliveInterval=15",
-		"-o", "ServerAliveCountMax=2",
-		c.Host,
+func (c *Client) Command(script string, sshFlags ...string) []string {
+	if c.Host == Local {
+		argv := []string{"env"}
+		for _, name := range claude.CallerVars(os.Environ()) {
+			argv = append(argv, "-u", name)
+		}
+		return append(argv, "sh", "-c", script)
 	}
-	return append(base, extra...)
+	return append(append([]string{"ssh"}, sshFlags...), c.Host, Remote(script))
 }
 
 func (c *Client) exec(limit time.Duration, stdin io.Reader, script string) (stdout, stderr string, err error) {
-	cmd := proc.Cmd{Name: "ssh", Label: "ssh to " + c.Host, Args: c.args(Remote(script)), Stdin: stdin, Limit: limit}
+	argv := c.Command(script, batchFlags...)
+	cmd := proc.Cmd{Name: argv[0], Label: "the dev box " + c.Host, Args: argv[1:], Stdin: stdin, Limit: limit}
 	stdout, stderr, err = cmd.Run()
 	var exit proc.ExitError
 	if errors.As(err, &exit) && exit.Code == 255 {
@@ -117,7 +131,8 @@ func (c *Client) Reachable() error {
 }
 
 func (c *Client) attached(script string, flags ...string) error {
-	cmd := exec.Command("ssh", append(flags, c.Host, Remote(script))...)
+	argv := c.Command(script, flags...)
+	cmd := exec.Command(argv[0], argv[1:]...)
 	cmd.Stdin = os.Stdin
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
@@ -134,7 +149,8 @@ func (c *Client) LineMode(script string) error {
 
 func (c *Client) Stream(script string, out io.Writer) error {
 	var errOut bytes.Buffer
-	cmd := exec.Command("ssh", c.args(Remote(script))...)
+	argv := c.Command(script, batchFlags...)
+	cmd := exec.Command(argv[0], argv[1:]...)
 	cmd.Stdout = out
 	cmd.Stderr = &errOut
 	err := cmd.Run()
@@ -152,7 +168,11 @@ func (c *Client) Stream(script string, out io.Writer) error {
 }
 
 func (c *Client) Copy(source, dest string) error {
-	cmd := exec.Command("scp", "-r", "-q", "-o", "BatchMode=yes", source, dest)
+	argv := []string{"scp", "-r", "-q", "-o", "BatchMode=yes", source, dest}
+	if c.Host == Local {
+		argv = []string{"cp", "-R", source, dest}
+	}
+	cmd := exec.Command(argv[0], argv[1:]...)
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 	return cmd.Run()

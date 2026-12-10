@@ -13,7 +13,7 @@ Run `gofer ls` at the start of any session that touches dev box work, so you see
 
 Rows lead with what needs attention: blocked, failed or cut short, finished with news, working, then the rest. A `*` marks an agent with news. SUMMARY is the first line of its last reply, and stuck agents show the command to run there. `gofer ls --json` adds `summary`, `commits` and `next`. There is no finished state: an agent that finished its turn shows as `idle`.
 
-If the user names a dev box, add `--host <host>` right after the command name each time. Otherwise gofer uses the default box.
+If the user names a dev box, add `--host <host>` right after the command name each time. Otherwise gofer uses the default box. The host `local` means this machine is the dev box: commands run here without SSH, so where this page says `ssh -t <host> '<command>'`, run the command directly.
 
 Gofer is already set up and this page covers its commands, so go straight to `gofer run`. Don't run `gofer doctor` or `--help`, read gofer's config, or SSH in to check things first. `gofer run` checks the repo itself and refuses within seconds, and it changes nothing when it does. Use `gofer doctor` only after an error you can't act on.
 

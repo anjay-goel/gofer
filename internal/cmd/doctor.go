@@ -32,7 +32,7 @@ func (a *app) doctor(args []string) error {
 		return err
 	}
 	allOK := printChecks(checks)
-	if _, err := exec.LookPath("rex"); err == nil {
+	if _, err := exec.LookPath("rex"); err == nil && a.host != transport.Local {
 		if terminal.RexReaches(a.host) {
 			fmt.Println(checkMark("ok"), "rex: reaches", a.host)
 		} else {
