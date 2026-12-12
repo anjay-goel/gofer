@@ -199,7 +199,11 @@ func setUpBox(c *transport.Client, yes bool) (loggedIn bool, err error) {
 func updateHost(cfg *config.Config, host, root, term string) (config.Host, error) {
 	entry := cfg.Hosts[host]
 	if root != "" {
-		entry.Root = tildePath(root)
+		var dirs []string
+		for _, dir := range strings.Split(root, ",") {
+			dirs = append(dirs, tildePath(strings.TrimSpace(dir)))
+		}
+		entry.Root = strings.Join(dirs, ",")
 	}
 	if entry.Root == "" {
 		entry.Root = "~"

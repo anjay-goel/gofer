@@ -454,17 +454,20 @@ func TestTrustsFoldersUnderTheRoot(t *testing.T) {
 	gitIn(t, repo, "worktree", "add", "-q", "-b", "other", linked)
 	outside := filepath.Join(f.home, "other")
 	must(t, os.MkdirAll(outside, 0o755))
+	second := filepath.Join(f.home, "personal", "bot")
+	gitRepo(t, second)
 	cases := []struct {
 		dir  string
 		want bool
 	}{
 		{outside, false},
+		{second, true},
 		{f.home, false},
 		{linked, true},
 		{repo, true},
 	}
 	for _, tc := range cases {
-		err := f.srv.readyDir(tc.dir, root, false)
+		err := f.srv.readyDir(tc.dir, root+",~/personal", false)
 		if (err == nil) != tc.want || f.srv.trusted(tc.dir) != tc.want {
 			t.Errorf("%s: err = %v", tc.dir, err)
 		}

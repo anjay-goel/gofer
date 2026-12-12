@@ -42,11 +42,13 @@ func (s *Server) underRoot(dir, root string) bool {
 	if err != nil {
 		return false
 	}
-	base, err := filepath.EvalSymlinks(s.expand(root))
-	if err != nil {
-		return false
+	for _, base := range s.roots(root) {
+		base, err := filepath.EvalSymlinks(base)
+		if err == nil && (dir == base || strings.HasPrefix(dir, strings.TrimSuffix(base, "/")+"/")) {
+			return true
+		}
 	}
-	return dir == base || strings.HasPrefix(dir, strings.TrimSuffix(base, "/")+"/")
+	return false
 }
 
 func (s *Server) trust(dir string) error {

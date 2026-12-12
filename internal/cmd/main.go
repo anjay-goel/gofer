@@ -36,7 +36,7 @@ Interact and manage:
   gofer rm --finished
 
 Set up:
-  gofer init [host] [--workdir dir] [--terminal ssh|rex] [--yes]
+  gofer init [host] [--workdir dir,...] [--terminal ssh|rex] [--yes]
   gofer init --remove [host]
   gofer doctor [--live]
   gofer completion bash|zsh|fish
