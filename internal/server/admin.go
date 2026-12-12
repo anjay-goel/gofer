@@ -82,12 +82,12 @@ func (s *Server) doctor(p core.DoctorParams) ([]core.Check, error) {
 	default:
 		add("git", true, "")
 	}
-	root := s.expand(p.Root)
-	if info, err := os.Stat(root); err != nil || !info.IsDir() {
-		add("working directory", false, root+" doesn't exist")
+	roots := s.roots(p.Root)
+	if info, err := os.Stat(roots[0]); err != nil || !info.IsDir() {
+		add("working directory", false, roots[0]+" doesn't exist")
 	} else {
-		add("working directory", true, root)
-		add("workspace trust", true, s.trustNote(root))
+		add("working directory", true, roots[0])
+		add("workspace trust", true, s.trustNote(roots))
 	}
 	if systemdBooted() {
 		if lingering() {
@@ -99,9 +99,9 @@ func (s *Server) doctor(p core.DoctorParams) ([]core.Check, error) {
 	return checks, nil
 }
 
-func (s *Server) trustNote(root string) string {
-	note := "gofer run trusts folders under " + root
-	if root == s.Home {
+func (s *Server) trustNote(roots []string) string {
+	note := "gofer run trusts folders under " + strings.Join(roots, ", ")
+	if slices.Contains(roots, s.Home) {
 		note += ", but not the home folder itself. Run agents in a folder inside it"
 	}
 	return note

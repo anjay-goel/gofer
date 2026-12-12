@@ -38,9 +38,17 @@ func (s *Server) expand(path string) string {
 	return filepath.Join(s.Home, path)
 }
 
+func (s *Server) roots(root string) []string {
+	var dirs []string
+	for _, part := range strings.Split(root, ",") {
+		dirs = append(dirs, s.expand(strings.TrimSpace(part)))
+	}
+	return dirs
+}
+
 func (s *Server) repoDir(repo, root string) string {
 	if filepath.IsAbs(repo) || isHomeRelative(repo) {
 		return s.expand(repo)
 	}
-	return filepath.Join(s.expand(root), repo)
+	return filepath.Join(s.roots(root)[0], repo)
 }

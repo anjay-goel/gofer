@@ -103,7 +103,7 @@ Options:
 Set up a dev box. Asks for anything you leave out.
 
 Options:
-  --workdir <dir>     Folder on the dev box where agents work
+  --workdir <dirs>    Folders on the dev box where agents work, comma-separated; the first is the default
   --terminal <name>   How attach opens: ssh or rex
   --yes               Skip the Claude install prompt
   --remove            Undo what gofer installed

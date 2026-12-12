@@ -157,7 +157,7 @@ func (s *Server) admit(p core.RunParams) (store.Agent, error) {
 		agent.Base, _ = git(dir, "rev-parse", "--verify", "-q", "HEAD")
 	}
 	if p.Scratch {
-		agent.Dir, agent.Scratch = filepath.Join(s.expand(p.Root), name), true
+		agent.Dir, agent.Scratch = filepath.Join(s.roots(p.Root)[0], name), true
 		if err := s.addScratch(agent.Dir); err != nil {
 			return store.Agent{}, err
 		}
